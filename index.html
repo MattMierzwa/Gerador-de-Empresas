@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Empresas</title>
+    <style>
+        :root {
+            --primary: #4a6cf7;
+            --primary-dark: #3a5bd9;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-section {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(74, 108, 247, 0.3);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 108, 247, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            padding: 0 30px 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-top: 20px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.1rem;
+            word-break: break-word;
+        }
+
+        .copy-btn {
+            background: var(--success);
+            margin-top: 20px;
+            width: auto;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .form-section, .result-section {
+                padding: 20px;
+            }
+            
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gerador de Empresas</h1>
+            <p>Gere dados completos de empresas brasileiras de forma rápida e fácil</p>
+        </header>
+        
+        <section class="form-section">
+            <div class="form-group">
+                <label for="estado">Estado</label>
+                <select id="estado">
+                    <option value="">Selecione um estado</option>
+                    <option value="AC">Acre</option>
+                    <option value="AL">Alagoas</option>
+                    <option value="AP">Amapá</option>
+                    <option value="AM">Amazonas</option>
+                    <option value="BA">Bahia</option>
+                    <option value="CE">Ceará</option>
+                    <option value="DF">Distrito Federal</option>
+                    <option value="ES">Espírito Santo</option>
+                    <option value="GO">Goiás</option>
+                    <option value="MA">Maranhão</option>
+                    <option value="MT">Mato Grosso</option>
+                    <option value="MS">Mato Grosso do Sul</option>
+                    <option value="MG">Minas Gerais</option>
+                    <option value="PA">Pará</option>
+                    <option value="PB">Paraíba</option>
+                    <option value="PR">Paraná</option>
+                    <option value="PE">Pernambuco</option>
+                    <option value="PI">Piauí</option>
+                    <option value="RJ">Rio de Janeiro</option>
+                    <option value="RN">Rio Grande do Norte</option>
+                    <option value="RS">Rio Grande do Sul</option>
+                    <option value="RO">Rondônia</option>
+                    <option value="RR">Roraima</option>
+                    <option value="SC">Santa Catarina</option>
+                    <option value="SP">São Paulo</option>
+                    <option value="SE">Sergipe</option>
+                    <option value="TO">Tocantins</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="anos">Anos de Empresa</label>
+                <input type="number" id="anos" min="1" max="50" value="5" placeholder="Digite quantos anos a empresa tem">
+            </div>
+            
+            <button id="gerarBtn" class="btn">Gerar Empresa</button>
+        </section>
+        
+        <section class="result-section" id="resultSection">
+            <div class="result-card">
+                <h2 class="result-title">Dados da Empresa</h2>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-label">Nome da Empresa</div>
+                        <div class="result-value" id="nomeEmpresa"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">CNPJ</div>
+                        <div class="result-value" id="cnpj"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Inscrição Estadual</div>
+                        <div class="result-value" id="inscricaoEstadual"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Data de Abertura</div>
+                        <div class="result-value" id="dataAbertura"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Site</div>
+                        <div class="result-value" id="site"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">E-mail</div>
+                        <div class="result-value" id="email"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">CEP</div>
+                        <div class="result-value" id="cep"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Endereço</div>
+                        <div class="result-value" id="endereco"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Número</div>
+                        <div class="result-value" id="numero"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Bairro</div>
+                        <div class="result-value" id="bairro"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Cidade</div>
+                        <div class="result-value" id="cidade"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Estado</div>
+                        <div class="result-value" id="estadoResult"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Telefone</div>
+                        <div class="result-value" id="telefone"></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Celular</div>
+                        <div class="result-value" id="celular"></div>
+                    </div>
+                </div>
+                <button id="copyBtn" class="btn copy-btn">Copiar Dados</button>
+            </div>
+        </section>
+    </div>
+    
+    <div class="notification" id="notification">Dados copiados com sucesso!</div>
+
+    <script>
+        // Elementos DOM
+        const estadoSelect = document.getElementById('estado');
+        const anosInput = document.getElementById('anos');
+        const gerarBtn = document.getElementById('gerarBtn');
+        const resultSection = document.getElementById('resultSection');
+        const copyBtn = document.getElementById('copyBtn');
+        const notification = document.getElementById('notification');
+
+        // Arrays de dados para geração
+        const nomesEmpresas = [
+            "TechSolutions", "GlobalCommerce", "InovaCorp", "PrimeServices", "MegaStore",
+            "QualityGoods", "EliteProducts", "SmartSystems", "FutureTech", "AlphaCorp",
+            "BetaSolutions", "GammaEnterprises", "DeltaServices", "EpsilonGroup", "ZetaCorp",
+            "EtaIndustries", "ThetaSystems", "IotaCommerce", "KappaGoods", "LambdaCorp"
+        ];
+
+        const setores = [
+            "Tecnologia", "Comércio", "Serviços", "Indústria", "Consultoria",
+            "Varejo", "Atacado", "Distribuição", "Logística", "Marketing",
+            "Financeiro", "Educação", "Saúde", "Alimentação", "Construção"
+        ];
+
+        const nomesLogradouros = [
+            "Rua das Flores", "Avenida Brasil", "Rua São Paulo", "Avenida Paulista",
+            "Rua da Paz", "Avenida Central", "Rua do Comércio", "Avenida das Nações",
+            "Rua dos Andradas", "Avenida Getúlio Vargas", "Rua XV de Novembro",
+            "Avenida Rio Branco", "Rua da Consolação", "Avenida Rebouças", "Rua Augusta"
+        ];
+
+        const bairros = [
+            "Centro", "Jardins", "Vila Nova", "Bela Vista", "Moema",
+            "Pinheiros", "Perdizes", "Lapa", "Tatuapé", "Santana",
+            "Vila Mariana", "Butantã", "Morumbi", "Brooklin", "Campo Belo"
+        ];
+
+        const cidadesPorEstado = {
+            "AC": ["Rio Branco", "Cruzeiro do Sul", "Sena Madureira"],
+            "AL": ["Maceió", "Arapiraca", "Rio Largo"],
+            "AP": ["Macapá", "Santana", "Laranjal do Jari"],
+            "AM": ["Manaus", "Parintins", "Itacoatiara"],
+            "BA": ["Salvador", "Feira de Santana", "Vitória da Conquista"],
+            "CE": ["Fortaleza", "Caucaia", "Juazeiro do Norte"],
+            "DF": ["Brasília"],
+            "ES": ["Vitória", "Vila Velha", "Serra"],
+            "GO": ["Goiânia", "Aparecida de Goiânia", "Anápolis"],
+            "MA": ["São Luís", "Imperatriz", "Timon"],
+            "MT": ["Cuiabá", "Várzea Grande", "Rondonópolis"],
+            "MS": ["Campo Grande", "Dourados", "Três Lagoas"],
+            "MG": ["Belo Horizonte", "Uberlândia", "Contagem"],
+            "PA": ["Belém", "Ananindeua", "Santarém"],
+            "PB": ["João Pessoa", "Campina Grande", "Santa Rita"],
+            "PR": ["Curitiba", "Londrina", "Maringá"],
+            "PE": ["Recife", "Jaboatão dos Guararapes", "Olinda"],
+            "PI": ["Teresina", "Parnaíba", "Picos"],
+            "RJ": ["Rio de Janeiro", "São Gonçalo", "Duque de Caxias"],
+            "RN": ["Natal", "Mossoró", "Parnamirim"],
+            "RS": ["Porto Alegre", "Caxias do Sul", "Pelotas"],
+            "RO": ["Porto Velho", "Ji-Paraná", "Ariquemes"],
+            "RR": ["Boa Vista"],
+            "SC": ["Florianópolis", "Joinville", "Blumenau"],
+            "SP": ["São Paulo", "Guarulhos", "Campinas"],
+            "SE": ["Aracaju", "Nossa Senhora do Socorro", "Lagarto"],
+            "TO": ["Palmas", "Araguaína", "Gurupi"]
+        };
+
+        // Função para gerar número aleatório
+        function randomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Função para gerar CNPJ válido
+        function gerarCNPJ() {
+            let n = 9;
+            let n1 = randomInt(0, n);
+            let n2 = randomInt(0, n);
+            let n3 = randomInt(0, n);
+            let n4 = randomInt(0, n);
+            let n5 = randomInt(0, n);
+            let n6 = randomInt(0, n);
+            let n7 = randomInt(0, n);
+            let n8 = randomInt(0, n);
+            let n9 = 0;
+            let n10 = 0;
+            let n11 = 0;
+            let n12 = 1;
+
+            let d1 = n12 * 2 + n11 * 3 + n10 * 4 + n9 * 5 + n8 * 6 + n7 * 7 + n6 * 8 + n5 * 9 + n4 * 2 + n3 * 3 + n2 * 4 + n1 * 5;
+            d1 = 11 - (d1 % 11);
+            if (d1 >= 10) d1 = 0;
+
+            let d2 = d1 * 2 + n12 * 3 + n11 * 4 + n10 * 5 + n9 * 6 + n8 * 7 + n7 * 8 + n6 * 9 + n5 * 2 + n4 * 3 + n3 * 4 + n2 * 5 + n1 * 6;
+            d2 = 11 - (d2 % 11);
+            if (d2 >= 10) d2 = 0;
+
+            return `${n1}${n2}.${n3}${n4}${n5}.${n6}${n7}${n8}/${n9}${n10}${n11}${n12}-${d1}${d2}`;
+        }
+
+        // Função para gerar Inscrição Estadual
+        function gerarInscricaoEstadual(estado) {
+            let base = "";
+            for (let i = 0; i < 8; i++) {
+                base += randomInt(0, 9).toString();
+            }
+            
+            // Adiciona dígito verificador fictício
+            return base + randomInt(0, 9);
+        }
+
+        // Função para gerar data de abertura baseada nos anos informados
+        function gerarDataAbertura(anos) {
+            const hoje = new Date();
+            const anoAbertura = hoje.getFullYear() - anos;
+            const mesAbertura = randomInt(0, 11);
+            const diaAbertura = randomInt(1, 28);
+            
+            const dataAbertura = new Date(anoAbertura, mesAbertura, diaAbertura);
+            return dataAbertura.toLocaleDateString('pt-BR');
+        }
+
+        // Função para gerar CEP
+        function gerarCEP() {
+            let cep = "";
+            for (let i = 0; i < 8; i++) {
+                cep += randomInt(0, 9).toString();
+                if (i === 4) cep += "-";
+            }
+            return cep;
+        }
+
+        // Função para gerar telefone
+        function gerarTelefone() {
+            let telefone = "(";
+            telefone += randomInt(1, 9).toString() + randomInt(0, 9).toString();
+            telefone += ") ";
+            telefone += randomInt(3, 5).toString() + randomInt(0, 9).toString();
+            telefone += randomInt(0, 9).toString() + randomInt(0, 9).toString();
+            telefone += "-";
+            telefone += randomInt(0, 9).toString() + randomInt(0, 9).toString();
+            telefone += randomInt(0, 9).toString() + randomInt(0, 9).toString();
+            return telefone;
+        }
+
+        // Função para gerar celular
+        function gerarCelular() {
+            let celular = "(";
+            celular += randomInt(1, 9).toString() + randomInt(0, 9).toString();
+            celular += ") 9";
+            celular += randomInt(0, 9).toString() + randomInt(0, 9).toString();
+            celular += randomInt(0, 9).toString() + randomInt(0, 9).toString();
+            celular += "-";
+            celular += randomInt(0, 9).toString() + randomInt(0, 9).toString();
+            celular += randomInt(0, 9).toString() + randomInt(0, 9).toString();
+            return celular;
+        }
+
+        // Função para formatar texto (remover acentos e converter para minúsculas)
+        function formatarTexto(texto) {
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        // Função para tocar som
+        function tocarSom(tipo) {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (tipo === 'click') {
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                } else if (tipo === 'success') {
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                    oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                }
+            } catch (e) {
+                console.log("Áudio não suportado: ", e);
+            }
+        }
+
+        // Função principal para gerar empresa
+        function gerarEmpresa() {
+            const estado = estadoSelect.value;
+            const anos = parseInt(anosInput.value) || 5;
+            
+            if (!estado) {
+                alert("Por favor, selecione um estado.");
+                return;
+            }
+            
+            // Tocar som de clique
+            tocarSom('click');
+            
+            // Gerar dados
+            const nomeEmpresa = nomesEmpresas[randomInt(0, nomesEmpresas.length - 1)] + " " + setores[randomInt(0, setores.length - 1)];
+            const cnpj = gerarCNPJ();
+            const inscricaoEstadual = gerarInscricaoEstadual(estado);
+            const dataAbertura = gerarDataAbertura(anos);
+            const site = `www.${formatarTexto(nomeEmpresa).replace(/\s+/g, '')}.com.br`;
+            const email = `contato@${formatarTexto(nomeEmpresa).replace(/\s+/g, '')}.com.br`;
+            const cep = gerarCEP();
+            const endereco = nomesLogradouros[randomInt(0, nomesLogradouros.length - 1)];
+            const numero = randomInt(10, 9999);
+            const bairro = bairros[randomInt(0, bairros.length - 1)];
+            const cidade = cidadesPorEstado[estado][randomInt(0, cidadesPorEstado[estado].length - 1)];
+            const telefone = gerarTelefone();
+            const celular = gerarCelular();
+            
+            // Preencher resultados
+            document.getElementById('nomeEmpresa').textContent = nomeEmpresa;
+            document.getElementById('cnpj').textContent = cnpj;
+            document.getElementById('inscricaoEstadual').textContent = inscricaoEstadual;
+            document.getElementById('dataAbertura').textContent = dataAbertura;
+            document.getElementById('site').textContent = site;
+            document.getElementById('email').textContent = email;
+            document.getElementById('cep').textContent = cep;
+            document.getElementById('endereco').textContent = endereco;
+            document.getElementById('numero').textContent = numero;
+            document.getElementById('bairro').textContent = bairro;
+            document.getElementById('cidade').textContent = cidade;
+            document.getElementById('estadoResult').textContent = estado;
+            document.getElementById('telefone').textContent = telefone;
+            document.getElementById('celular').textContent = celular;
+            
+            // Mostrar seção de resultados
+            resultSection.style.display = 'block';
+            
+            // Rolar para a seção de resultados
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Tocar som de sucesso
+            setTimeout(() => {
+                tocarSom('success');
+            }, 300);
+        }
+
+        // Função para copiar dados
+        function copiarDados() {
+            const dados = `
+Nome da Empresa: ${document.getElementById('nomeEmpresa').textContent}
+CNPJ: ${document.getElementById('cnpj').textContent}
+Inscrição Estadual: ${document.getElementById('inscricaoEstadual').textContent}
+Data de Abertura: ${document.getElementById('dataAbertura').textContent}
+Site: ${document.getElementById('site').textContent}
+E-mail: ${document.getElementById('email').textContent}
+CEP: ${document.getElementById('cep').textContent}
+Endereço: ${document.getElementById('endereco').textContent}, ${document.getElementById('numero').textContent}
+Bairro: ${document.getElementById('bairro').textContent}
+Cidade: ${document.getElementById('cidade').textContent}
+Estado: ${document.getElementById('estadoResult').textContent}
+Telefone: ${document.getElementById('telefone').textContent}
+Celular: ${document.getElementById('celular').textContent}
+            `.trim();
+            
+            navigator.clipboard.writeText(dados).then(() => {
+                // Mostrar notificação
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+                
+                // Tocar som de sucesso
+                tocarSom('success');
+            });
+        }
+
+        // Event Listeners
+        gerarBtn.addEventListener('click', gerarEmpresa);
+        copyBtn.addEventListener('click', copiarDados);
+    </script>
+</body>
+</html>
